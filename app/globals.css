@@ -1,5 +1,5 @@
 /* Hallmark · shape: Photographic, a corporate site · genre: modern-minimal · theme: custom · redesign: full
- * paper: #f6faf8 · accent: #00a884 · display: Onest · body: Onest · hero: three full-width photos of the industries · nav: a bar at the top with one action · footer: columns · signature: the industries as real places · imagery: photographs, 7, Commons and StockSnap
+ * paper: #f6faf8 · accent: #00a884 · display: Onest · body: Onest · hero: three full-width photos of the industries · nav: a bar at the top with one action · footer: columns · signature: the industries as real places · imagery: photographs, 7, all CC0
  * axes: light/grotesk-medium/chromatic-green · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, a familiar company layout by request */
 @import "tailwindcss";
@@ -57,7 +57,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .fields li { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; grid-column: span 2; min-height: 380px; border-radius: 16px; background: var(--pine); color: var(--color-white); --color-focus: var(--color-white); }
 .fields li:nth-child(-n+2) { grid-column: span 3; }
 .fields img { z-index: -2; }
-.fields li:last-child img { object-position: 50% 10%; }
+.fields li:nth-child(1) img { object-position: 50% 15%; }
+.fields li:nth-child(2) img { object-position: 50% 78%; }
+.fields li:nth-child(4) img { object-position: 50% 0; }
+.fields li:nth-child(5) img { object-position: 20% 45%; }
 .fields li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--pine) 12%, color-mix(in srgb, var(--pine) 82%, transparent) 52%, transparent 92%); }
 .fields li > div { display: grid; gap: var(--space-xs); padding: var(--space-lg); }
 .fields__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-lg); }
@@ -247,7 +250,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .foot li a:hover { color: var(--pine-text); text-decoration: underline; }
 .foot__end { display: grid; gap: var(--space-xs); padding-top: var(--space-2xl); }
 .foot__end p { max-width: none; }
-[data-credits] { font-size: var(--text-xs); }
 
 @media (max-width: 64rem) {
   .contact__grid, .prod__grid, .index__grid, .about { grid-template-columns: minmax(0, 1fr); }

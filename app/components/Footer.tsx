@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ITEMS } from "./items";
 import { gmail, MAIL } from "./mail";
-import { PHOTOS } from "./photos";
 
 export function Footer() {
   return (
@@ -32,9 +31,6 @@ export function Footer() {
       </div>
       <div className="container foot__end">
         <p>© {new Date().getFullYear()} AZUO</p>
-        <p data-credits>
-          Photographs, cropped: {Object.values(PHOTOS).map((p, i) => <span key={p.src}>{i > 0 && ", "}<a href={p.page}>{p.by}</a> (<a href={p.terms}>{p.licence}</a>)</span>)}
-        </p>
       </div>
     </footer>
   );
