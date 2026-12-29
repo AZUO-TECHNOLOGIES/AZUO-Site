@@ -1,16 +1,30 @@
 "use client";
 
 import emailjs from "@emailjs/browser";
-import { motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gmail, MAIL } from "./mail";
 
 const FIELDS = [
-  { name: "name", label: "Name", type: "text", placeholder: "Your name" },
-  { name: "email", label: "Email", type: "email", placeholder: "you@company.com" },
-  { name: "company", label: "Company", type: "text", placeholder: "Company" },
-  { name: "budget", label: "Budget", type: "text", placeholder: "Rough range" },
-  { name: "timeline", label: "Timeline", type: "text", placeholder: "When" },
+  { name: "name", label: "Name", type: "text", placeholder: "Your name", auto: "name" },
+  { name: "email", label: "Email", type: "email", placeholder: "you@company.com", auto: "email" },
+  { name: "company", label: "Company", type: "text", placeholder: "Company", auto: "organization" },
+  { name: "budget", label: "Budget", type: "text", placeholder: "Rough range", auto: "off" },
+  { name: "timeline", label: "Timeline", type: "text", placeholder: "When", auto: "off" },
 ];
+
+const SERVICE = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+const TEMPLATE = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+const KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+/** With all three EmailJS settings the form sends by itself; without them it opens the message in Gmail. */
+const DIRECT = Boolean(SERVICE && TEMPLATE && KEY);
+
+function draft(form: HTMLFormElement) {
+  const data = new FormData(form);
+  const get = (k: string) => String(data.get(k) ?? "").trim();
+  const lines = FIELDS.filter((f) => get(f.name)).map((f) => `${f.label}: ${get(f.name)}`);
+  // Very long links are refused by Gmail, so the problem text is capped.
+  return gmail(`Project enquiry from ${get("company") || get("name")}`, `${get("problem").slice(0, 1500)}\n\n${lines.join("\n")}`);
+}
 
 const REQUIRED_FIELDS = new Set(["name", "email"]);
 
@@ -19,20 +33,40 @@ export function Contact() {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(false);
+  const [draftUrl, setDraftUrl] = useState("");
+
+  // A page can start the message (parts picked, product asked about), but never over something the visitor typed.
+  const started = useRef("");
+  useEffect(() => {
+    const take = (e: Event) => {
+      const box = formRef.current?.elements.namedItem("problem") as HTMLTextAreaElement | null;
+      const text = `${(e as CustomEvent<string>).detail}\n`;
+      if (box && (!box.value || box.value === started.current)) { box.value = text; started.current = text; }
+    };
+    window.addEventListener("azuo:start", take);
+    return () => window.removeEventListener("azuo:start", take);
+  }, []);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formRef.current) return;
+
+    if (!SERVICE || !TEMPLATE || !KEY) {
+      const url = draft(formRef.current);
+      setDraftUrl(url);
+      window.open(url, "_blank", "noopener");
+      return;
+    }
 
     setSending(true);
     setError(false);
 
     try {
       await emailjs.sendForm(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
+        SERVICE,
+        TEMPLATE,
         formRef.current,
-        { publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY! },
+        { publicKey: KEY },
       );
       setSent(true);
     } catch (err) {
@@ -44,87 +78,49 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="shell py-32 sm:py-44">
-      <div className="grid grid-cols-1 gap-16 lg:grid-cols-[1fr_1fr]">
-        <div>
-          <h2 className="text-display">
-            The next company
-            <br />
-            shouldn&apos;t be built
-            <br />
-            like the last one.
-          </h2>
-          <p className="mt-8 text-2xl font-bold tracking-[-0.02em] text-[var(--color-accent)]">
-            Let&apos;s engineer it.
-          </p>
-          <p className="mt-6 max-w-sm text-lg text-[var(--color-ink-soft)]">
-            Bring the problem nobody else knows how to solve. We&apos;ll tell you
-            how we&apos;d engineer it.
-          </p>
-        </div>
-
-        <div className="glass rounded-3xl p-8 sm:p-10">
-          {sent ? (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="flex h-full min-h-[320px] flex-col items-start justify-center"
-            >
-              <span
-                className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full text-white"
-                style={{ background: "var(--color-accent-soft)" }}
-              >
-                ✓
-              </span>
-              <p className="text-2xl font-medium tracking-[-0.02em]">Got it.</p>
-              <p className="mt-2 text-[var(--color-ink-soft)]">
-                We read every one of these ourselves. Expect a reply, not an
-                autoresponder.
-              </p>
-            </motion.div>
-          ) : (
-            <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-5">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+    <section id="contact" className="contact">
+      <div className="top"><div className="container"><h2>Tell us what you&rsquo;re trying to solve.</h2></div></div>
+      <div className="container">
+        <div className="contact__grid">
+          <div className="contact__words">
+            <p className="lead">
+              Bring the problem nobody else knows how to solve. We&rsquo;ll tell you how we&rsquo;d engineer it.
+            </p>
+            <p>For startups, teams, and businesses solving problems existing software can&rsquo;t handle.</p>
+            <a className="contact__mail" href={gmail()} target="_blank" rel="noopener">{MAIL}</a>
+          </div>
+          <div className="contact__panel">
+            {sent ? (
+              <div className="contact__done" role="status">
+                <h3>Got it.</h3>
+                <p>We read every one of these ourselves. Expect a reply, not an autoresponder.</p>
+              </div>
+            ) : (
+              <form ref={formRef} onSubmit={onSubmit}>
                 {FIELDS.map((f) => (
-                  <label key={f.name} className="flex flex-col gap-2">
-                    <span className="eyebrow">{f.label}</span>
-                    <input
-                      required={REQUIRED_FIELDS.has(f.name)}
-                      type={f.type}
-                      name={f.name}
-                      placeholder={f.placeholder}
-                      className="rounded-xl border border-[var(--color-line-strong)] bg-white/60 px-4 py-3 text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-                    />
+                  <label key={f.name} className="field">
+                    <span>{f.label}{!REQUIRED_FIELDS.has(f.name) && " (optional)"}</span>
+                    <input required={REQUIRED_FIELDS.has(f.name)} type={f.type} name={f.name} placeholder={f.placeholder} autoComplete={f.auto} />
                   </label>
                 ))}
-              </div>
-              <label className="flex flex-col gap-2">
-                <span className="eyebrow">Problem</span>
-                <textarea
-                  required
-                  name="problem"
-                  rows={4}
-                  placeholder="What are you trying to solve?"
-                  className="resize-none rounded-xl border border-[var(--color-line-strong)] bg-white/60 px-4 py-3 text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-                />
-              </label>
-              {error && (
-                <p className="text-sm text-red-500">
-                  Something went wrong sending that — please try again, or
-                  email us directly.
-                </p>
-              )}
-              <button
-                type="submit"
-                disabled={sending}
-                className="btn-glass mt-2 justify-center disabled:opacity-60"
-              >
-                {sending ? "Sending…" : "Book Discovery Call"}
-                {!sending && <span aria-hidden>→</span>}
-              </button>
-            </form>
-          )}
+                <label className="field field--wide">
+                  <span>Problem</span>
+                  <textarea required name="problem" rows={3} placeholder="What are you trying to solve?" />
+                </label>
+                {error && (
+                  <p className="contact__error" role="alert">
+                    Something went wrong sending that. Please try again, or email {MAIL}.
+                  </p>
+                )}
+                {draftUrl && (
+                  <p className="field--wide" role="status">
+                    Your message is ready in Gmail. Press Send there to reach us. <a href={draftUrl} target="_blank" rel="noopener">Open it again</a>
+                  </p>
+                )}
+                <button type="submit" disabled={sending} className="btn">{sending ? "Sending…" : DIRECT ? "Book discovery call" : "Continue in Gmail"}</button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>
