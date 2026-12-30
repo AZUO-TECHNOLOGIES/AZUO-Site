@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ITEMS } from "./items";
+import { hrefOf, ITEMS } from "./items";
 import { gmail, MAIL } from "./mail";
 
 export function Footer() {
@@ -22,7 +22,7 @@ export function Footer() {
         </nav>
         <nav aria-label="Products">
           <h2>Products</h2>
-          <ul>{ITEMS.map((p) => <li key={p.id}><Link href={`/products#${p.id}`}>{p.name}</Link></li>)}</ul>
+          <ul>{ITEMS.map((p) => <li key={p.id}><Link href={hrefOf(p)}>{p.name}</Link></li>)}</ul>
         </nav>
         <div>
           <h2>Contact</h2>

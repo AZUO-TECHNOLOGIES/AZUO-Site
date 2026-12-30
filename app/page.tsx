@@ -8,7 +8,7 @@ import { Contact } from "./components/Contact";
 import { DotFigure } from "./components/DotFigure";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
-import { ITEMS } from "./components/items";
+import { hrefById, hrefOf, ITEMS } from "./components/items";
 import { JsonLd } from "./components/JsonLd";
 import { Lens } from "./components/Lens";
 import { Motion } from "./components/Motion";
@@ -100,7 +100,7 @@ export default function Home() {
                   <div>
                     <h3>{f.name}</h3>
                     <p>{f.text}</p>
-                    {f.links.length > 0 && <p className="fields__links">{f.links.map(([n, id]) => <Link key={id} href={`/products#${id}`}>{n}</Link>)}</p>}
+                    {f.links.length > 0 && <p className="fields__links">{f.links.map(([n, id]) => <Link key={id} href={hrefById(id)}>{n}</Link>)}</p>}
                   </div>
                 </li>
               ))}
@@ -115,7 +115,7 @@ export default function Home() {
               {ITEMS.map((p) => (
                 <li key={p.id} className="card">
                   <div className={`card__art on--${p.id}`}>{SCREENS[p.id] ?? <DotFigure shape={p.shape} label={`${p.name}, drawn in dots`} held />}</div>
-                  <h3><Link href={p.page ? `/products/${p.id}` : `/products#${p.id}`}>{p.name}</Link></h3>
+                  <h3><Link href={hrefOf(p)}>{p.name}</Link></h3>
                   <p>{p.tag}</p>
                 </li>
               ))}

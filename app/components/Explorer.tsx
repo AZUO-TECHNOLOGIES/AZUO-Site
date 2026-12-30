@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DotFigure } from "./DotFigure";
 import { useSeen, useStill } from "./hooks";
-import { ITEMS as items } from "./items";
+import { hrefOf, ITEMS as items } from "./items";
 
 const HOLD = 3400;
 
@@ -37,7 +37,7 @@ export function Explorer() {
               {items.map((p, i) => (
                 <li key={p.id}>
                   <Link
-                    href={`#${p.id}`}
+                    href={hrefOf(p)}
                     aria-current={at === i || undefined}
                     onPointerEnter={(e) => { if (e.pointerType === "mouse") pick(i); }}
                     onPointerDown={(e) => { tapped.current = e.pointerType !== "mouse" && at !== i; }}
@@ -55,7 +55,7 @@ export function Explorer() {
               <p>{item?.tag ?? "Pick one and have a look round."}</p>
               <div className="acts">
                 <button type="button" className="pick" onClick={() => { setHeld(!held); setMine(false); }}>{held ? "Play" : "Pause"}</button>
-                <Link href={`#${(item ?? items[0]).id}`} className="btn">See {(item ?? items[0]).name}</Link>
+                <Link href={hrefOf(item ?? items[0])} className="btn">See {(item ?? items[0]).name}</Link>
               </div>
             </div>
           </div>

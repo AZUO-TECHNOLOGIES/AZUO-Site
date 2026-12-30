@@ -224,6 +224,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
 /* ---- a product's own page ---- */
 .orbit { display: grid; align-items: center; min-height: calc(100svh - 72px); padding-block: var(--space-lg); overflow: hidden; background: var(--pine); color: var(--pine-text); --color-focus: var(--mint); }
+.orbit--smartagri { background: var(--gold); color: var(--gold-ink); --pine-soft: var(--gold-ink); --color-focus: var(--gold-ink); }
+.orbit--smartagri .btn--accent { --bg: var(--gold-ink); --fg: var(--gold); }
+.orbit--aree { background: var(--color-night); color: var(--color-night-text); --pine-soft: var(--color-night-muted); --dot: var(--color-white); --dot-2: var(--mint); }
+.orbit--aree .btn--accent { --fg: var(--color-night); }
+.orbit__art { min-width: 0; }
 .orbit__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-xl); }
 .orbit__words { display: grid; justify-items: start; gap: var(--space-lg); }
 .orbit__path { color: var(--pine-soft); }
@@ -245,10 +250,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .ways__say li { position: relative; padding-left: var(--space-lg); }
 .ways__say li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--color-accent); }
 .ways__art { position: relative; padding: 0 9% 7% 0; }
-.ways__art img:first-child { width: 100%; border: 1px solid var(--color-rule); border-radius: 16px; transform: translate(5%, 4%); transition: transform 700ms var(--ease-out); }
+.ways__art img:first-child { width: 100%; border: 1px solid var(--color-rule); border-radius: 16px; transform: translate(5%, 4%); transition: transform 700ms var(--ease-out), opacity 300ms var(--ease-out); }
 .ways__art img:last-child { position: absolute; right: 0; bottom: 0; width: 25%; border: 6px solid var(--color-night); border-radius: 22px; opacity: 0; transform: translateX(40%); transition: transform 700ms var(--ease-out), opacity 300ms var(--ease-out); }
-.ways__art[data-both] img:first-child { transform: none; }
-.ways__art[data-both] img:last-child { opacity: 1; transform: none; }
+.ways__art[data-show="both"] img { opacity: 1; transform: none; }
+.ways__art[data-show="smartagri"] img:first-child { opacity: 0; transform: translateX(-12%); }
+.ways__art[data-show="smartagri"] img:last-child { opacity: 1; transform: translateX(-150%); }
 
 /* ---- contact ---- */
 .contact { --ground: var(--color-paper-3); padding-bottom: var(--space-2xl); background: var(--ground); }

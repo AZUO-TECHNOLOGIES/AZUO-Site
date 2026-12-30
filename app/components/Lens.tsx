@@ -8,7 +8,7 @@ import { PHOTOS } from "./photos";
 
 const PLACES = [
   { name: "Farms", photo: PHOTOS.farm, title: "AZUO engineers software that doesn’t exist yet.", text: "We’re an engineering studio building AI systems for problems no template fits.", to: "/#services", label: "What we do" },
-  { name: "City air", photo: PHOTOS.city, title: "Turning a city’s air readings into decisions.", text: "AREE maps air-quality breaches across Delhi-NCR to official action stages.", to: "/products#aree", label: "See AREE" },
+  { name: "City air", photo: PHOTOS.city, title: "Turning a city’s air readings into decisions.", text: "AREE maps air-quality breaches across Delhi-NCR to official action stages.", to: "/products/aree", label: "See AREE" },
   { name: "Factories", photo: PHOTOS.factory, title: "Helping factories see a failure coming.", text: "We’re building Digital Twin to follow a machine through its sensors and simulate what comes next.", to: "/products#digital-twin", label: "See Digital Twin" },
 ];
 const OPENING = 1100;

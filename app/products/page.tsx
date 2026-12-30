@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AreeLook } from "../components/AreeLook";
 import { AskLink } from "../components/AskLink";
 import { homeGraph, PRODUCTS_ABOUT, productsGraph, SHARE } from "../components/company";
 import { Contact } from "../components/Contact";
@@ -8,9 +9,8 @@ import { DotFigure } from "../components/DotFigure";
 import { Explorer } from "../components/Explorer";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
-import { ITEMS, type Item } from "../components/items";
+import { hrefOf, ITEMS, type Item } from "../components/items";
 import { JsonLd } from "../components/JsonLd";
-import { Look } from "../components/Look";
 import { PalkiLook } from "../components/PalkiLook";
 import { Phones } from "../components/Phones";
 import { SYSTEMS } from "../components/systems-data";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 const sys = (id: string) => SYSTEMS.find((s) => s.id === id)!;
-type Product = Item & { text: ReactNode; flow?: string[]; facts: [string, string][]; art: ReactNode; open?: [string, string]; more?: [string, string] };
+type Product = Item & { text: ReactNode; flow?: string[]; facts: [string, string][]; art: ReactNode; open?: [string, string] };
 
 /** A system from the home page, in its own words. */
 const fromSystem = (id: string, art: ReactNode): Product => {
@@ -46,7 +46,6 @@ const PRODUCTS: Product[] = [
       ["Built with", "Sentinel-1 radar, Sentinel-2 optical data on clear days, Python, FastAPI and PostGIS."],
     ],
     art: <PalkiLook />,
-    more: ["More about PALKI", "/products/palki"],
   },
   {
     ...fromSystem("agri", <Phones />),
@@ -55,17 +54,10 @@ const PRODUCTS: Product[] = [
     ...ITEMS[2],
     text: <>It maps air-quality breaches across Delhi-NCR to official action stages, <strong>and projects the next one.</strong></>,
     facts: [
-      ["How it works", "Sustained AQI breaches are matched to GRAP stages, and every decision is logged in a hash-chained audit log."],
+      ["How it works", "Sustained AQI breaches are matched to GRAP stages by fixed rules, and every suggestion shows the readings behind it."],
       ["Built with", "Python, SQLite and Leaflet."],
     ],
-    art: (
-      <Look src="/aree.webp" alt="The AREE dashboard: a map of Delhi-NCR stations beside the current GRAP stage" name="AREE" points={[
-        { x: 470, y: 73, zoom: 2, title: "Critical stations come up top", text: "The bar names the station, its AQI and its stage. This one read 431." },
-        { x: 500, y: 360, zoom: 1.9, title: "Every station on one map", text: "108 stations across Delhi-NCR, coloured by how bad the air is." },
-        { x: 990, y: 330, zoom: 2, title: "Readings become a stage", text: "The highest GRAP stage any station has reached. It’s AREE’s reading, not an official order." },
-        { x: 1015, y: 680, zoom: 2.1, title: "Can you trust the data?", text: "Each source shows its own state, so a missing one is plain to see." },
-      ]} />
-    ),
+    art: <AreeLook />,
     open: ["Open AREE", "https://aree.vercel.app/"],
   },
   fromSystem("voice", <><DotFigure shape="voice" label="A voice wave made of dots" />{HINT}</>),
@@ -92,9 +84,9 @@ export default function Products() {
                 {p.flow && <ol className="flow" aria-label={`How ${p.name} works`}>{p.flow.map((f) => <li key={f}>{f}</li>)}</ol>}
                 <dl>{p.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
                 <div className="acts">
-                  {p.open && <a href={p.open[1]} className="btn" target="_blank" rel="noopener">{p.open[0]}</a>}
-                  {p.more && <Link href={p.more[1]} className="btn">{p.more[0]}</Link>}
-                  <AskLink about={p.name} className={p.open || p.more ? "btn btn--line" : "btn"} />
+                  {p.open && <a href={p.open[1]} className="btn btn--line" target="_blank" rel="noopener">{p.open[0]}</a>}
+                  {p.page && <Link href={hrefOf(p)} className="btn">More about {p.name}</Link>}
+                  <AskLink about={p.name} className={p.page ? "btn btn--line" : "btn"} />
                 </div>
               </div>
               <div className="prod__art">{p.art}</div>

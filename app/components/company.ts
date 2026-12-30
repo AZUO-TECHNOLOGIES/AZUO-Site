@@ -1,5 +1,6 @@
+import type { Metadata } from "next";
 import { Bot, Cloud, Cpu, Eye, Mic, Workflow } from "lucide-react";
-import { ITEMS } from "./items";
+import { hrefOf, ITEMS } from "./items";
 import { MAIL } from "./mail";
 
 /** The one address search engines should list. azuo.in redirects here. */
@@ -50,28 +51,66 @@ export const homeGraph = [
   { "@type": "FAQPage", "@id": `${SITE}/#questions`, mainEntity: QUESTIONS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
 ];
 
-export const PALKI_ABOUT = "PALKI is satellite crop intelligence software for crop records, field visits, procurement and insurance evidence. Use it with or without SmartAgri.";
-export const PALKI_QUESTIONS = [
-  ["Who can use PALKI?", "Agriculture departments, procurement teams, crop insurers and anyone else who needs to know what is growing where. We built it first for agriculture officers."],
-  ["Do we need SmartAgri to use PALKI?", "No. PALKI works alone, and your team can record farmers’ answers. Adding SmartAgri lets farmers confirm their own crop from their phones."],
-  ["How can a satellite see crops through cloud?", "PALKI uses radar from the Sentinel-1 satellites. Radar passes through cloud, and crops send it back differently as they grow. That change shows which crop is there."],
-  ["Is PALKI in use today?", "It’s a working prototype, running on real parcels from one Telangana village. We’re open to working with a first organisation. Tell us how you’d use it."],
-];
+/** Each product with a page of its own: its title and summary for search engines, what it does, and its questions. */
+export const STORIES = {
+  palki: {
+    title: "PALKI: satellite crop intelligence software",
+    about: "PALKI is satellite crop intelligence software for crop records, field visits, procurement and insurance evidence. Use it with or without SmartAgri.",
+    audience: "Agriculture departments, procurement teams and crop insurers",
+    features: ["Crop estimate for each land parcel from Sentinel-1 radar", "Farmer confirmation in Telugu or English", "Crop registers and village reports", "Field visit planning", "Paddy area and arrival estimates for procurement", "Evidence reports for insurance"],
+    questions: [
+      ["Who can use PALKI?", "Agriculture departments, procurement teams, crop insurers and anyone else who needs to know what is growing where. We built it first for agriculture officers."],
+      ["Do we need SmartAgri to use PALKI?", "No. PALKI works alone, and your team can record farmers’ answers. Adding SmartAgri lets farmers confirm their own crop from their phones."],
+      ["How can a satellite see crops through cloud?", "PALKI uses radar from the Sentinel-1 satellites. Radar passes through cloud, and crops send it back differently as they grow. That change shows which crop is there."],
+      ["Is PALKI in use today?", "It’s a working prototype, running on real parcels from one Telangana village. We’re open to working with a first organisation. Tell us how you’d use it."],
+    ],
+  },
+  smartagri: {
+    title: "SmartAgri: farmer advisory app with voice",
+    about: "SmartAgri is a phone app for farmers with a crop plan, pest watch, mandi prices, schemes and answers by voice in Telugu and English. Works with PALKI.",
+    audience: "Farmers",
+    features: ["Questions by voice or text in Telugu or English", "Crop plan by growth stage", "Pest and disease watch", "Mandi prices", "Government schemes", "Natural farming guides"],
+    questions: [
+      ["Which crops does SmartAgri cover?", "Its crop plans cover paddy, maize, cotton, red gram, groundnut and chilli, the crops many Telangana farmers grow."],
+      ["Does it work without internet?", "Farmers can answer and take photos with no network, and the app sends them later. Voice questions and fresh market prices need a connection."],
+      ["How does it work with PALKI?", "PALKI asks which crop is in a field. The farmer answers in SmartAgri, and the officer sees that answer beside the satellite evidence."],
+      ["Can farmers download it today?", "Not yet. It’s a working prototype that runs on real Android phones. If you work with farmers and want to try it, send us a message."],
+    ],
+  },
+  aree: {
+    title: "AREE: Delhi-NCR air quality and GRAP stages",
+    about: "AREE maps live air quality across Delhi-NCR, matches readings to GRAP action stages and uses the weather forecast to show when pollution may build up.",
+    audience: "Pollution-control and disaster-management teams",
+    features: ["Live map of air-quality stations across Delhi-NCR", "Readings matched to GRAP stages by fixed rules", "Weather-based outlook for poor dispersion", "Station reports in PDF"],
+    questions: [
+      ["What is GRAP?", "The Graded Response Action Plan is the official set of steps for Delhi-NCR’s air. As air quality worsens, it moves through stages with stricter measures."],
+      ["Does AREE give official orders?", "No. It shows the stage its readings point to. Only the authorities can bring a GRAP stage into force."],
+      ["Does AI make the decisions?", "No. Fixed rules match the readings to a stage. AI is only used to put the reasons into plain words."],
+      ["Where does the data come from?", "Government air-quality stations (CAQM and CPCB), Open-Meteo weather forecasts and NASA satellite fire detections."],
+    ],
+  },
+};
+type Story = keyof typeof STORIES;
 
 export const PRODUCTS_ABOUT = "Six products AZUO is building: PALKI crop identification, the SmartAgri farmer app, AREE air quality, VoiceNav, Workspace and Digital Twin.";
 const crumbs = (...names: [string, string][]) => ({
   "@type": "BreadcrumbList", itemListElement: names.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE}${path}` })),
 });
-/** A product with a page of its own points there; the rest point to their part of the products page. */
-const home = (p: (typeof ITEMS)[number]) => `${SITE}/products${p.page ? "/" : "#"}${p.id}`;
-const software = (p: (typeof ITEMS)[number]) => ({ "@type": "SoftwareApplication", "@id": `${SITE}/products#${p.id}`, url: home(p), name: p.name, description: p.what, applicationCategory: p.kind, creator: ORG });
+const software = (p: (typeof ITEMS)[number]) => ({ "@type": "SoftwareApplication", "@id": `${SITE}/products#${p.id}`, url: `${SITE}${hrefOf(p)}`, name: p.name, description: p.what, applicationCategory: p.kind, creator: ORG });
 
-export const palkiGraph = [
-  { ...page("WebPage", "/products/palki", "PALKI: satellite crop intelligence software", PALKI_ABOUT), about: { "@id": `${SITE}/products#palki` }, mainEntity: { "@id": `${SITE}/products#palki` } },
-  { ...software(ITEMS[0]), audience: { "@type": "Audience", audienceType: "Agriculture departments, procurement teams and crop insurers" }, featureList: ["Crop estimate for each land parcel from Sentinel-1 radar", "Farmer confirmation in Telugu or English", "Crop registers and village reports", "Field visit planning", "Paddy area and arrival estimates for procurement", "Evidence reports for insurance"] },
-  { "@type": "FAQPage", "@id": `${SITE}/products/palki#questions`, mainEntity: PALKI_QUESTIONS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
-  crumbs(["AZUO", "/"], ["Products", "/products"], ["PALKI", "/products/palki"]),
-];
+export const productGraph = (id: Story) => {
+  const s = STORIES[id], item = ITEMS.find((p) => p.id === id)!, path = `/products/${id}`, it = { "@id": `${SITE}/products#${id}` };
+  return [
+    { ...page("WebPage", path, s.title, s.about), about: it, mainEntity: it },
+    { ...software(item), audience: { "@type": "Audience", audienceType: s.audience }, featureList: s.features },
+    { "@type": "FAQPage", "@id": `${SITE}${path}#questions`, mainEntity: s.questions.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    crumbs(["AZUO", "/"], ["Products", "/products"], [item.name, path]),
+  ];
+};
+export const productMeta = (id: Story): Metadata => ({
+  title: STORIES[id].title, description: STORIES[id].about, alternates: { canonical: `/products/${id}` },
+  openGraph: { title: STORIES[id].title, description: STORIES[id].about, url: `/products/${id}`, images: SHARE, siteName: "AZUO", type: "website", locale: "en_IN" },
+});
 
 export const productsGraph = [
   { ...page("CollectionPage", "/products", "Products AZUO is building", PRODUCTS_ABOUT), mainEntity: { "@id": `${SITE}/products#list` } },

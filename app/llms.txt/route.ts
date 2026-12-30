@@ -1,5 +1,5 @@
-import { ABOUT, PALKI_ABOUT, QUESTIONS, SERVICES, SITE } from "../components/company";
-import { ITEMS } from "../components/items";
+import { ABOUT, QUESTIONS, SERVICES, SITE, STORIES } from "../components/company";
+import { hrefOf, ITEMS } from "../components/items";
 import { MAIL } from "../components/mail";
 
 export const dynamic = "force-static";
@@ -14,7 +14,7 @@ export function GET() {
 
 - [Home](${SITE}/): what AZUO does, its services, industries and how a project runs
 - [Products](${SITE}/products): the products AZUO is building
-- [PALKI](${SITE}/products/palki): ${PALKI_ABOUT}
+${ITEMS.filter((p) => p.page).map((p) => `- [${p.name}](${SITE}${hrefOf(p)}): ${STORIES[p.id as keyof typeof STORIES].about}`).join("\n")}
 
 ## Services
 
@@ -22,7 +22,7 @@ ${SERVICES.map((s) => `- ${s.name}: ${s.text}`).join("\n")}
 
 ## Products being built
 
-${ITEMS.map((p) => `- [${p.name}](${SITE}/products${p.page ? "/" : "#"}${p.id}): ${p.what}`).join("\n")}
+${ITEMS.map((p) => `- [${p.name}](${SITE}${hrefOf(p)}): ${p.what}`).join("\n")}
 
 ## Common questions
 
