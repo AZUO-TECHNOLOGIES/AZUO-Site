@@ -115,7 +115,7 @@ export default function Home() {
               {ITEMS.map((p) => (
                 <li key={p.id} className="card">
                   <div className={`card__art on--${p.id}`}>{SCREENS[p.id] ?? <DotFigure shape={p.shape} label={`${p.name}, drawn in dots`} held />}</div>
-                  <h3><Link href={`/products#${p.id}`}>{p.name}</Link></h3>
+                  <h3><Link href={p.page ? `/products/${p.id}` : `/products#${p.id}`}>{p.name}</Link></h3>
                   <p>{p.tag}</p>
                 </li>
               ))}

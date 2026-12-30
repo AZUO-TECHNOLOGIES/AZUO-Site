@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { AskLink } from "../components/AskLink";
 import { homeGraph, PRODUCTS_ABOUT, productsGraph, SHARE } from "../components/company";
@@ -10,6 +11,7 @@ import { Header } from "../components/Header";
 import { ITEMS, type Item } from "../components/items";
 import { JsonLd } from "../components/JsonLd";
 import { Look } from "../components/Look";
+import { PalkiLook } from "../components/PalkiLook";
 import { Phones } from "../components/Phones";
 import { SYSTEMS } from "../components/systems-data";
 
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 const sys = (id: string) => SYSTEMS.find((s) => s.id === id)!;
-type Product = Item & { text: ReactNode; flow?: string[]; facts: [string, string][]; art: ReactNode; open?: [string, string] };
+type Product = Item & { text: ReactNode; flow?: string[]; facts: [string, string][]; art: ReactNode; open?: [string, string]; more?: [string, string] };
 
 /** A system from the home page, in its own words. */
 const fromSystem = (id: string, art: ReactNode): Product => {
@@ -43,14 +45,8 @@ const PRODUCTS: Product[] = [
       ["For", "Agriculture officers, who see which survey numbers need them, review the satellite evidence and track each farmer’s reply."],
       ["Built with", "Sentinel-1 radar, Sentinel-2 optical data on clear days, Python, FastAPI and PostGIS."],
     ],
-    art: (
-      <Look src="/smartagri/console.webp" alt="The PALKI officer console, showing today’s cases" name="PALKI" note="This is the real screen, with land details hidden." points={[
-        { x: 463, y: 248, zoom: 1.9, title: "Sorted before the officer sits down", text: "“Needs you” holds the cases where the farmer disagrees, the satellite is uncertain or nobody replied." },
-        { x: 505, y: 540, zoom: 1.8, title: "Every case says why", text: "Each case carries its reason, like “Farmer disagrees” or “Needs farmer verification”." },
-        { x: 973, y: 505, zoom: 2.2, title: "How far the season has got", text: "Here, 4 of 33 cases are decided. This screen replays Kharif 2023." },
-        { x: 1092, y: 30, zoom: 2.4, title: "Telugu or English", text: "One switch at the top changes the language." },
-      ]} />
-    ),
+    art: <PalkiLook />,
+    more: ["More about PALKI", "/products/palki"],
   },
   {
     ...fromSystem("agri", <Phones />),
@@ -97,7 +93,8 @@ export default function Products() {
                 <dl>{p.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
                 <div className="acts">
                   {p.open && <a href={p.open[1]} className="btn" target="_blank" rel="noopener">{p.open[0]}</a>}
-                  <AskLink about={p.name} className={p.open ? "btn btn--line" : "btn"} />
+                  {p.more && <Link href={p.more[1]} className="btn">{p.more[0]}</Link>}
+                  <AskLink about={p.name} className={p.open || p.more ? "btn btn--line" : "btn"} />
                 </div>
               </div>
               <div className="prod__art">{p.art}</div>

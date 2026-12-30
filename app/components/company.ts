@@ -50,18 +50,37 @@ export const homeGraph = [
   { "@type": "FAQPage", "@id": `${SITE}/#questions`, mainEntity: QUESTIONS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
 ];
 
+export const PALKI_ABOUT = "PALKI is satellite crop intelligence software for crop records, field visits, procurement and insurance evidence. Use it with or without SmartAgri.";
+export const PALKI_QUESTIONS = [
+  ["Who can use PALKI?", "Agriculture departments, procurement teams, crop insurers and anyone else who needs to know what is growing where. We built it first for agriculture officers."],
+  ["Do we need SmartAgri to use PALKI?", "No. PALKI works alone, and your team can record farmers’ answers. Adding SmartAgri lets farmers confirm their own crop from their phones."],
+  ["How can a satellite see crops through cloud?", "PALKI uses radar from the Sentinel-1 satellites. Radar passes through cloud, and crops send it back differently as they grow. That change shows which crop is there."],
+  ["Is PALKI in use today?", "It’s a working prototype, running on real parcels from one Telangana village. We’re open to working with a first organisation. Tell us how you’d use it."],
+];
+
 export const PRODUCTS_ABOUT = "Six products AZUO is building: PALKI crop identification, the SmartAgri farmer app, AREE air quality, VoiceNav, Workspace and Digital Twin.";
+const crumbs = (...names: [string, string][]) => ({
+  "@type": "BreadcrumbList", itemListElement: names.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE}${path}` })),
+});
+/** A product with a page of its own points there; the rest point to their part of the products page. */
+const home = (p: (typeof ITEMS)[number]) => `${SITE}/products${p.page ? "/" : "#"}${p.id}`;
+const software = (p: (typeof ITEMS)[number]) => ({ "@type": "SoftwareApplication", "@id": `${SITE}/products#${p.id}`, url: home(p), name: p.name, description: p.what, applicationCategory: p.kind, creator: ORG });
+
+export const palkiGraph = [
+  { ...page("WebPage", "/products/palki", "PALKI: satellite crop intelligence software", PALKI_ABOUT), about: { "@id": `${SITE}/products#palki` }, mainEntity: { "@id": `${SITE}/products#palki` } },
+  { ...software(ITEMS[0]), audience: { "@type": "Audience", audienceType: "Agriculture departments, procurement teams and crop insurers" }, featureList: ["Crop estimate for each land parcel from Sentinel-1 radar", "Farmer confirmation in Telugu or English", "Crop registers and village reports", "Field visit planning", "Paddy area and arrival estimates for procurement", "Evidence reports for insurance"] },
+  { "@type": "FAQPage", "@id": `${SITE}/products/palki#questions`, mainEntity: PALKI_QUESTIONS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  crumbs(["AZUO", "/"], ["Products", "/products"], ["PALKI", "/products/palki"]),
+];
+
 export const productsGraph = [
   { ...page("CollectionPage", "/products", "Products AZUO is building", PRODUCTS_ABOUT), mainEntity: { "@id": `${SITE}/products#list` } },
   {
     "@type": "ItemList", "@id": `${SITE}/products#list`, numberOfItems: ITEMS.length,
     itemListElement: ITEMS.map((p, i) => ({
       "@type": "ListItem", position: i + 1,
-      item: { "@type": "SoftwareApplication", "@id": `${SITE}/products#${p.id}`, url: `${SITE}/products#${p.id}`, name: p.name, description: p.what, applicationCategory: p.kind, creator: ORG },
+      item: software(p),
     })),
   },
-  {
-    "@type": "BreadcrumbList",
-    itemListElement: [{ "@type": "ListItem", position: 1, name: "AZUO", item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: "Products", item: `${SITE}/products` }],
-  },
+  crumbs(["AZUO", "/"], ["Products", "/products"]),
 ];

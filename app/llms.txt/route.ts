@@ -1,4 +1,4 @@
-import { ABOUT, QUESTIONS, SERVICES, SITE } from "../components/company";
+import { ABOUT, PALKI_ABOUT, QUESTIONS, SERVICES, SITE } from "../components/company";
 import { ITEMS } from "../components/items";
 import { MAIL } from "../components/mail";
 
@@ -14,6 +14,7 @@ export function GET() {
 
 - [Home](${SITE}/): what AZUO does, its services, industries and how a project runs
 - [Products](${SITE}/products): the products AZUO is building
+- [PALKI](${SITE}/products/palki): ${PALKI_ABOUT}
 
 ## Services
 
@@ -21,7 +22,7 @@ ${SERVICES.map((s) => `- ${s.name}: ${s.text}`).join("\n")}
 
 ## Products being built
 
-${ITEMS.map((p) => `- [${p.name}](${SITE}/products#${p.id}): ${p.what}`).join("\n")}
+${ITEMS.map((p) => `- [${p.name}](${SITE}/products${p.page ? "/" : "#"}${p.id}): ${p.what}`).join("\n")}
 
 ## Common questions
 
