@@ -1,17 +1,17 @@
 import type { SHAPES } from "./shapes";
 import { SYSTEMS } from "./systems-data";
 
-export type Item = { id: string; name: string; tag: string; shape: (typeof SHAPES)[number] };
-const system = (id: string, slug: string, shape: Item["shape"]): Item => {
+export type Item = { id: string; name: string; tag: string; what: string; kind: string; shape: (typeof SHAPES)[number] };
+const system = (id: string, slug: string, shape: Item["shape"], kind: string, what: string): Item => {
   const s = SYSTEMS.find((x) => x.id === id)!;
-  return { id: slug, name: s.name, tag: s.tagline, shape };
+  return { id: slug, name: s.name, tag: s.tagline, what, kind, shape };
 };
 /** Everything AZUO is building, in the order both pages show it. */
 export const ITEMS: Item[] = [
-  { id: "palki", name: "PALKI", tag: "Crop identification from space.", shape: "field" },
-  system("agri", "smartagri", "phone"),
-  { id: "aree", name: "AREE", tag: "Regulatory decisions for air quality.", shape: "air" },
-  system("voice", "voicenav", "voice"),
-  system("work", "workspace", "block"),
-  system("twin", "digital-twin", "twin"),
+  { id: "palki", name: "PALKI", tag: "Crop identification from space.", kind: "BusinessApplication", what: "PALKI is a crop identification platform for agriculture officers, built on satellite radar.", shape: "field" },
+  system("agri", "smartagri", "phone", "BusinessApplication", "SmartAgri is a phone app that gives farmers a crop plan, pest watch and answers by voice."),
+  { id: "aree", name: "AREE", tag: "Regulatory decisions for air quality.", kind: "BusinessApplication", what: "AREE is an air-quality dashboard for monitoring stations across Delhi-NCR.", shape: "air" },
+  system("voice", "voicenav", "voice", "BusinessApplication", "VoiceNav is a voice layer that lets people operate enterprise software by speaking."),
+  system("work", "workspace", "block", "BusinessApplication", "Workspace is one place for a company’s people, tasks and AI agents."),
+  system("twin", "digital-twin", "twin", "BusinessApplication", "Digital Twin is a platform that models factory machines from their sensors."),
 ];

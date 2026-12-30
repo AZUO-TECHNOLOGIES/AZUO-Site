@@ -1,28 +1,28 @@
-import { Bot, Cloud, Cpu, Eye, Layers, Mic, Target, Users, Workflow } from "lucide-react";
+import { Layers, Target, Users } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ABOUT, homeGraph, QUESTIONS, SERVICES, SHARE } from "./components/company";
 import { Contact } from "./components/Contact";
 import { DotFigure } from "./components/DotFigure";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { ITEMS } from "./components/items";
+import { JsonLd } from "./components/JsonLd";
 import { Lens } from "./components/Lens";
 import { Motion } from "./components/Motion";
 import { PHOTOS } from "./components/photos";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { title: "AZUO: we engineer software that doesn’t exist yet", description: ABOUT, url: "/", images: SHARE, siteName: "AZUO", type: "website", locale: "en_IN" },
+};
 
 const VALUES = [
   { Icon: Target, name: "The problem comes first", text: "We start with what you’re trying to solve. Software is only one of the answers." },
   { Icon: Layers, name: "No templates", text: "Each system is designed around the work it has to do." },
   { Icon: Users, name: "No outsourcing", text: "The engineering stays with us, from the first question to deployment." },
-];
-const SERVICES = [
-  { Icon: Bot, name: "AI and agents", text: "Assistants, agents and models built around your own data and work.", parts: ["Agents", "language models", "knowledge search"] },
-  { Icon: Mic, name: "Voice interfaces", text: "Software people can talk to, from speech to a finished action.", parts: ["Speech recognition", "intent", "realtime response"] },
-  { Icon: Eye, name: "Computer vision", text: "Systems that read images, from phone cameras to satellites.", parts: ["Satellite imagery", "inspection", "recognition"] },
-  { Icon: Cloud, name: "Backend and cloud", text: "The services, data and hosting that keep a product running.", parts: ["APIs", "security", "DevOps"] },
-  { Icon: Cpu, name: "IoT and digital twins", text: "Live models of machines, fed by their own sensors.", parts: ["Sensors", "streaming data", "simulation"] },
-  { Icon: Workflow, name: "Automation", text: "Repeated work handed to software, with people in control.", parts: ["Workflows", "integrations", "dashboards"] },
 ];
 const INDUSTRIES = [
   { photo: PHOTOS.paddy, name: "Agriculture", text: "Crop identification from radar, and advice that reaches the farmer’s phone.", links: [["PALKI", "palki"], ["SmartAgri", "smartagri"]] },
@@ -40,12 +40,6 @@ const STEPS = [
   ["Deployment", "We put it into real use, where the work happens."],
   ["Continuous evolution", "We keep improving it from what real use shows."],
 ];
-const QUESTIONS = [
-  ["What does AZUO do?", "We design and engineer complete software systems: AI, voice, vision, IoT and the platforms around them. We also build products of our own."],
-  ["Who do you work with?", "Startups, teams and businesses with a problem existing software can’t handle. Besides the industries above, we build for education, logistics and developer tools."],
-  ["Do we need to know what software we want?", "No. Bring the problem. Working out the right answer is part of our job."],
-  ["How do we start?", "Send us a message below. Tell us what you’re trying to solve, and add a budget or timeline if you have one."],
-];
 
 /** Real screens where there are some; the product's shape in dots where there are none yet. */
 const SCREENS: Record<string, ReactNode> = {
@@ -62,6 +56,7 @@ const SCREENS: Record<string, ReactNode> = {
 export default function Home() {
   return (
     <>
+      <JsonLd graph={homeGraph} />
       <Header />
       <main>
         <Lens />

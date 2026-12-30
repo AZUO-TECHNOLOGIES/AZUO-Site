@@ -30,7 +30,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container foot__end">
-        <p>© {new Date().getFullYear()} AZUO</p>
+        <p>© {new Date().getFullYear()} AZUO Technologies, Coimbatore, India</p>
       </div>
     </footer>
   );

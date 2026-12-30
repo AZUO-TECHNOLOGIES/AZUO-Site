@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AskLink } from "../components/AskLink";
+import { homeGraph, PRODUCTS_ABOUT, productsGraph, SHARE } from "../components/company";
 import { Contact } from "../components/Contact";
 import { DotFigure } from "../components/DotFigure";
 import { Explorer } from "../components/Explorer";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { ITEMS, type Item } from "../components/items";
+import { JsonLd } from "../components/JsonLd";
 import { Look } from "../components/Look";
 import { Phones } from "../components/Phones";
 import { SYSTEMS } from "../components/systems-data";
 
 export const metadata: Metadata = {
-  title: "Products: AZUO",
-  description: "What AZUO has been building: PALKI, SmartAgri, AREE, VoiceNav, Workspace and Digital Twin.",
+  title: "AI products for farming, air quality and industry",
+  description: PRODUCTS_ABOUT,
+  alternates: { canonical: "/products" },
+  openGraph: { title: "The products AZUO is building", description: PRODUCTS_ABOUT, url: "/products", images: SHARE, siteName: "AZUO", type: "website", locale: "en_IN" },
 };
 
 const sys = (id: string) => SYSTEMS.find((s) => s.id === id)!;
@@ -76,6 +80,8 @@ const PRODUCTS: Product[] = [
 export default function Products() {
   return (
     <>
+      {/* The company and the site first, so the products can point to who makes them. */}
+      <JsonLd graph={[...homeGraph.slice(0, 2), ...productsGraph]} />
       <Header />
       <main>
         <Explorer />
@@ -85,6 +91,7 @@ export default function Products() {
             <div className="top"><div className="container"><h2>{p.name}</h2></div></div>
             <div className="container prod__grid">
               <div className="prod__words">
+                <p className="prod__what">{p.what}</p>
                 <p className="ch__hook">{p.text}</p>
                 {p.flow && <ol className="flow" aria-label={`How ${p.name} works`}>{p.flow.map((f) => <li key={f}>{f}</li>)}</ol>}
                 <dl>{p.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

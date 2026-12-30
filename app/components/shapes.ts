@@ -141,18 +141,16 @@ function air(r: () => number): P {
 }
 
 const MAKE = { question, tangle, voice, block, field, twin, dot, phone, air };
-const made = new Map<number, Float32Array[]>();
+const made = new Map<string, Float32Array>();
 
-export function build(count: number): Float32Array[] {
-  const done = made.get(count);
+/** The dots of one shape, worked out the first time it is needed. */
+export function build(i: number, count: number): Float32Array {
+  const key = `${i} ${count}`, done = made.get(key);
   if (done) return done;
-  const all = SHAPES.map((name, i) => {
-    const r = seeded(i + 11), out = new Float32Array(count * 3);
-    for (let n = 0; n < count; n++) out.set(MAKE[name](r), n * 3);
-    return out;
-  });
-  made.set(count, all);
-  return all;
+  const r = seeded(i + 11), out = new Float32Array(count * 3);
+  for (let n = 0; n < count; n++) out.set(MAKE[SHAPES[i]](r), n * 3);
+  made.set(key, out);
+  return out;
 }
 /** Forward tilt of each shape, in radians. */
 export const TILT = [0, 0.3, 0, 0.5, 0.42, 0.62, 0, 0.12, 0.2];

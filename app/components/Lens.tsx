@@ -1,7 +1,6 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSeen, useStill } from "./hooks";
@@ -72,7 +71,11 @@ export function Lens() {
     <section ref={ref} className="lens" data-phase={phase} data-drag={busy || undefined} aria-label="What AZUO does">
       {PLACES.map((p, i) => (
         <div key={p.name} className="lens__place" data-role={i === at ? "base" : i === next ? "next" : undefined} aria-hidden={i !== at || undefined}>
-          <Image src={p.photo.src} alt={p.photo.alt} fill sizes="100vw" priority={i < 2} loading={i < 2 ? undefined : "eager"} />
+          <picture>
+            {/* Phones get the middle of the same photo; the first one loads ahead of the rest. */}
+            <source media="(max-aspect-ratio: 3/5)" srcSet={p.photo.src.replace(".webp", "-phone.webp")} />
+            <img src={p.photo.src} alt={p.photo.alt} width={1920} height={1280} decoding="async" fetchPriority={i ? "low" : "high"} />
+          </picture>
         </div>
       ))}
       {PLACES.map((p, i) => {

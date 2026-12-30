@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { build, SHAPES, TILT, TURN } from "./shapes";
 import { useStill } from "./hooks";
 
@@ -54,9 +54,19 @@ export function Dots({ held, alone = false }: { held: boolean; alone?: boolean }
   const ref = useRef<HTMLCanvasElement>(null);
   const still = useStill();
   const stop = useRef(false);
+  const [near, setNear] = useState(false);
   useEffect(() => { stop.current = held || still; }, [held, still]);
 
+  // Drawing starts when the figure is about to come on screen, so a page opens without waiting for the ones below.
   useEffect(() => {
+    if (!ref.current) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "300px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!near) return;
     const canvas = ref.current, story = canvas?.closest(".story");
     const gl = canvas?.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
     if (!canvas || !story || !gl) return;
@@ -81,7 +91,8 @@ export function Dots({ held, alone = false }: { held: boolean; alone?: boolean }
       gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       return buf;
     };
-    const shapes = build(count).map(store);
+    const shapes: WebGLBuffer[] = [];
+    const shapeBuf = (i: number) => (shapes[i] ??= store(build(i, count)));
     const seeds = store(Float32Array.from({ length: count * 4 }, (_, i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); }));
     const feed = (name: string, buf: WebGLBuffer, size: number) => {
       const at = gl.getAttribLocation(prog, name);
@@ -129,7 +140,7 @@ export function Dots({ held, alone = false }: { held: boolean; alone?: boolean }
         const pull = stop.current ? 1 : 0.14;
         inks[0] = inks[0].map((c, n) => c.map((v, q) => v + (goal[n][q] - v) * pull));
       }
-      feed("a", shapes[a], 3); feed("b", shapes[b], 3);
+      feed("a", shapeBuf(a), 3); feed("b", shapeBuf(b), 3);
       gl.uniform1f(U.mix, m); gl.uniform1f(U.time, time); gl.uniform1f(U.dpr, dpr);
       gl.uniform2f(U.tilt, TILT[a], TILT[b]); gl.uniform2f(U.view, W, H);
       const tall = small.matches;
@@ -176,7 +187,7 @@ export function Dots({ held, alone = false }: { held: boolean; alone?: boolean }
       canvas.removeEventListener("pointerdown", grab); canvas.removeEventListener("pointermove", pull);
       canvas.removeEventListener("pointerup", drop); canvas.removeEventListener("pointercancel", drop);
     };
-  }, [alone]);
+  }, [alone, near]);
 
   useEffect(() => { ref.current?.dispatchEvent(new Event("wake")); }, [held, still]);
   return <div className="dots" aria-hidden="true"><canvas ref={ref} /></div>;
