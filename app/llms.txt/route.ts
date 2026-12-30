@@ -1,6 +1,6 @@
 import { ABOUT, QUESTIONS, SERVICES, SITE, STORIES } from "../components/company";
 import { hrefOf, ITEMS } from "../components/items";
-import { MAIL } from "../components/mail";
+import { LINKEDIN, MAIL } from "../components/mail";
 
 export const dynamic = "force-static";
 
@@ -31,6 +31,7 @@ ${QUESTIONS.map(([q, a]) => `- ${q} ${a}`).join("\n")}
 ## Contact
 
 - [${MAIL}](mailto:${MAIL})
+- [LinkedIn](${LINKEDIN})
 `;
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

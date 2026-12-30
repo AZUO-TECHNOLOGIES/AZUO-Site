@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { hrefOf, ITEMS } from "./items";
-import { gmail, MAIL } from "./mail";
+import { gmail, LINKEDIN, MAIL } from "./mail";
 
 export function Footer() {
   return (
@@ -26,7 +26,7 @@ export function Footer() {
         </nav>
         <div>
           <h2>Contact</h2>
-          <ul><li><a href={gmail()} target="_blank" rel="noopener">{MAIL}</a></li></ul>
+          <ul><li><a href={gmail()} target="_blank" rel="noopener">{MAIL}</a></li><li><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a></li></ul>
         </div>
       </div>
       <div className="container foot__end">

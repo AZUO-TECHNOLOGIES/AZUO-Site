@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Bot, Cloud, Cpu, Eye, Mic, Workflow } from "lucide-react";
 import { hrefOf, ITEMS } from "./items";
-import { MAIL } from "./mail";
+import { LINKEDIN, MAIL } from "./mail";
 
 /** The one address search engines should list. azuo.in redirects here. */
 export const SITE = "https://www.azuo.in";
@@ -39,7 +39,7 @@ export const homeGraph = [
     "@type": "Organization", ...ORG, name: "AZUO", alternateName: "AZUO Technologies", url: `${SITE}/`, description: ABOUT, email: MAIL,
     logo: { "@type": "ImageObject", url: `${SITE}/logo.png`, width: 512, height: 512 },
     address: { "@type": "PostalAddress", addressLocality: "Coimbatore", addressRegion: "Tamil Nadu", addressCountry: "IN" },
-    sameAs: ["https://github.com/AZUO-TECHNOLOGIES"],
+    sameAs: [LINKEDIN, "https://github.com/AZUO-TECHNOLOGIES"],
     knowsAbout: SERVICES.map((s) => s.name),
     hasOfferCatalog: {
       "@type": "OfferCatalog", name: "Services",
